@@ -14,7 +14,7 @@ LDFLAGS += -s
 CP ?= cp
 RM ?= rm
 
-.PHONY: all test install clean spotless
+.PHONY: all test install strip-asm clean spotless
 
 all: tinybf
 
@@ -30,6 +30,11 @@ test: tinybf
 install: tinybf clean
 	$(CP) tinybf /bin
 	$(CP) tinybf.1.gz /usr/share/man/man1
+
+strip-asm: tinybf.annotated.S
+	cp tinybf.annotated.S tinybf.S
+	sed -Ei tinybf.S -e '6,$$s/;.*$$/ /g' -e '6,$${ /^\s+$$/d }'
+	sed -i tinybf.S -e '/./b' -e :n -e 'N;s/\n$$//;tn'
 
 clean:
 	-$(RM) tinybf.o

@@ -104,7 +104,7 @@ only working with the lowest byte of the register, so the instruction sizes
 may be decreased (e.g., clearing the current instruction with `xor bl, bl'
 instead of `xor rbx, rbx')
 
-(commit xxxx)
+(commit 9073)
 $ nasm -f elf64 tinybf.S
 $ ld -m elf_x86_64 -s -o tinybf tinybf.o
 $ make test
@@ -117,3 +117,17 @@ $ wc -c ./tinybf
 Unfortunately, this optimization only shaved off a few bytes, and we're still
 sitting at almost 5K.  It's time to pull out the big guns: handcrafting an
 executable.
+
+Assembling the program raw shows only 502 bytes of actual instructions:
+
+$ nasm -f bin tinybf.S
+$ wc -c tinybf
+502 tinybf
+
+This means that the other 4.5K are coming from something else.  The ELF-64
+header and program header (note no optional section header) is only 64+56=120
+bytes long, meaning our program should be no more than 620 bytes at the most!
+
+Putting together a 64-bit ELF executable per the official specification yields:
+
+(commit xxx)
