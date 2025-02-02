@@ -9,6 +9,15 @@ contents of this document not only will not work on any other platform, but
 also demand at least a basic knoweledge of assembly and the Unix(-like) exec-
 utable model.
 
+Each iteration of the program is listed with some subset of the commit hash.
+You can view the state of the source and program at that time with:
+
+$ git checkout <commit id>
+
+You can return back to the current commit with:
+
+$ git checkout master
+
 ---
 
 Before we can start shrinking we need a program.  I wrote a simple brainf*ck
@@ -44,3 +53,50 @@ $ wc -c ./tinybf
 
 This didn't remove much, as we don't have much symbol information in the first
 place (only syscalls are used, no stdlib functions).
+
+A quick objdump reveals no superfluous sections or debug info left to remove:
+
+$ objdump -h ./tinybf
+
+tinybf:     file format elf64-x86-64
+
+Sections:
+Idx Name          Size      VMA               LMA               File off  Algn
+  0 .text         00000207  0000000000401000  0000000000401000  00001000  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+
+This means it's time to start optimizing our assembly.
+
+To a high-level programmer, writing in assembly in the first place might seem
+the ultimate optimization, the base level of concise programming, however, in
+assembly, not all instructions are created equal.  The on-disk and in-memory
+format of machine code consists of an opcode and its operands in sequence.
+Different instructions, and instructions on different size registers have diff-
+ering sizes, meaning we can "cheat", and use shorter instructions to decrease
+size.
+
+But, before we start getting really nitty-gritty, some preliminary peephole
+optimization will help expedite the process, removing unnecessary instructions.
+
+Right off the bat, we can remove `xor rdx, rdx', as Linux initializes all regi-
+sters to 0 by default (cf. arch/x86/include/asm/elf.h).
+
+Other optimizations include:
+ - Replacing pop/push constructs used to keep a value on the stack with
+   `mov reg, [rsp]'
+ - Replacing `cmp reg, 0' with `test reg, reg'; I tried to do this when writing
+   the original program, but I missed a few
+
+(commit xxxx)
+$ nasm -f elf64 tinybf.S
+$ ld -m elf_x86_64 -s -o tinybf tinybf.o
+$ make test
+...
+[TEST] 4 of 4 tests completed succesfully
+
+$ wc -c ./tinybf
+4824 tinybf
+
+Well, that failed to take off anything (likely because of alignment padding).
+
+Time to start really optimizing the instruction size.

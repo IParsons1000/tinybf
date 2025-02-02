@@ -11,17 +11,21 @@
 
 global _start
 _start:
+
+    ; when the program is initialized all registers are set to 0
+    ;  (see arch/x86/include/asm/elf.h)
+
     mov rax, [rsp]     ; argc
     cmp rax, 2
     jl .fail           ; return 1 if no file is provided
 
     ; open provided file
-    xor rdx, rdx       ;  mode (O_RDONLY)
+    ; rdx = 0          ;  mode (O_RDONLY)
     mov rsi, rdx       ;  flags (none)
     mov rdi, [rsp+16]  ;  argv[1]
     mov rax, 2         ;  sys_open
     syscall            ; open(argv[1], 0, 0);
-    cmp rax, 0
+    test rax, rax
     jl .fail           ; return EXIT_FAILURE if file can't be accessed
     push rax           ; fd of the provided file
 
@@ -49,9 +53,8 @@ _start:
     mov r8, -1         ;  fd (-1)
     mov r10, 34        ;  flags (MAP_PRIVATE | MAP_ANONYMOUS)
     mov rdx, 7         ;  protection (PROT_READ | PROT_WRITE | PROT_EXEC)
-    pop rsi            ;  file len from lseek
-    push rsi           ;   (preserve for the read syscall)
-    xor rdi, rdi       ;  addr (NULL)
+    mov rsi, [rsp]     ;  file len from lseek (preserve for the read syscall)
+    mov rdi, r9        ;  addr (NULL)
     mov rax, 9         ;  sys_mmap
     syscall            ; mmap(0, file_len, 7, 34, -1, 0)
     cmp rax, -1

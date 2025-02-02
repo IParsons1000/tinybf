@@ -8,16 +8,13 @@ _start:
     mov rax, [rsp]     
     cmp rax, 2
     jl .fail           
-    
-    xor rdx, rdx       
     mov rsi, rdx       
     mov rdi, [rsp+16]  
     mov rax, 2         
     syscall            
-    cmp rax, 0
+    test rax, rax
     jl .fail           
     push rax           
-    
     mov rdx, 2         
     xor rsi, rsi       
     mov rdi, rax       
@@ -26,35 +23,29 @@ _start:
     cmp rax, -1
     je .fail
     push rax           
-    
     xor rdx, rdx       
     mov rax, 8         
     syscall            
     cmp rax, -1
     je .fail
-    
     xor r9, r9         
     mov r8, -1         
     mov r10, 34        
     mov rdx, 7         
-    pop rsi            
-    push rsi           
-    xor rdi, rdi       
+    mov rsi, [rsp]     
+    mov rdi, r9        
     mov rax, 9         
     syscall            
     cmp rax, -1
     je .fail
-
     pop rdx            
     mov rsi, rax       
     pop rdi            
     push rsi           
-                       
     xor rax, rax       
     syscall            
     cmp rax, -1
     je .fail
-
     pop rax            
     mov rcx, rax       
     xor rbx, rbx       
@@ -63,7 +54,6 @@ _start:
     mov r9, rsp        
     mov BYTE [rsp], bl 
     mov bl, BYTE [rax] 
-
 .run:
     cmp bl, '>'        
     jne .r1
@@ -208,10 +198,8 @@ _start:
     mov bl, BYTE [rax] 
     test bl, bl        
     jne .run           
-
     xor rdi, rdi       
     jmp .exit
-
 .fail:
     mov rdi, 1         
 .exit:                 
