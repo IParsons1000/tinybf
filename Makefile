@@ -6,7 +6,7 @@
 ASM ?= nasm
 ASMFLAGS ?=
 ASMFLAGS += -f elf64
-ASMFLAGS += -F dwarf -g
+#ASMFLAGS += -F dwarf -g
 LD ?= ld
 LDFLAGS ?=
 LDFLAGS += -m elf_x86_64
