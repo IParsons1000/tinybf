@@ -87,7 +87,7 @@ Other optimizations include:
  - Replacing `cmp reg, 0' with `test reg, reg'; I tried to do this when writing
    the original program, but I missed a few
 
-(commit xxxx)
+(commit 6a05)
 $ nasm -f elf64 tinybf.S
 $ ld -m elf_x86_64 -s -o tinybf tinybf.o
 $ make test
@@ -99,4 +99,21 @@ $ wc -c ./tinybf
 
 Well, that failed to take off anything (likely because of alignment padding).
 
-Time to start really optimizing the instruction size.
+Time to start really optimizing the instruction size.  In many cases, we are
+only working with the lowest byte of the register, so the instruction sizes
+may be decreased (e.g., clearing the current instruction with `xor bl, bl'
+instead of `xor rbx, rbx')
+
+(commit xxxx)
+$ nasm -f elf64 tinybf.S
+$ ld -m elf_x86_64 -s -o tinybf tinybf.o
+$ make test
+...
+[TEST] 4 of 4 tests completed succesfully
+
+$ wc -c ./tinybf
+4808 tinybf
+
+Unfortunately, this optimization only shaved off a few bytes, and we're still
+sitting at almost 5K.  It's time to pull out the big guns: handcrafting an
+executable.

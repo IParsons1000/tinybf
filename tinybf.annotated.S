@@ -15,15 +15,15 @@ _start:
     ; when the program is initialized all registers are set to 0
     ;  (see arch/x86/include/asm/elf.h)
 
-    mov rax, [rsp]     ; argc
-    cmp rax, 2
+    mov al, BYTE [rsp] ; argc
+    cmp al, 2
     jl .fail           ; return 1 if no file is provided
 
     ; open provided file
     ; rdx = 0          ;  mode (O_RDONLY)
-    mov rsi, rdx       ;  flags (none)
+    ; rsi = 0          ;  flags (none)
     mov rdi, [rsp+16]  ;  argv[1]
-    mov rax, 2         ;  sys_open
+    mov al, 2          ;  sys_open
     syscall            ; open(argv[1], 0, 0);
     test rax, rax
     jl .fail           ; return EXIT_FAILURE if file can't be accessed
@@ -45,8 +45,8 @@ _start:
                        ;  (other args preserved from previous call)
     mov rax, 8         ;  sys_lseek
     syscall            ; lseek(fd, 0, SEEK_SET)
-    cmp rax, -1
-    je .fail
+    test rax, rax
+    jl .fail
 
     ; allocate space for file in memory
     xor r9, r9         ;  offset (0)
@@ -57,8 +57,8 @@ _start:
     mov rdi, r9        ;  addr (NULL)
     mov rax, 9         ;  sys_mmap
     syscall            ; mmap(0, file_len, 7, 34, -1, 0)
-    cmp rax, -1
-    je .fail
+    test rax, rax
+    jl .fail
 
     ; read file into allocated space
     pop rdx            ;  file len from lseek
@@ -68,14 +68,14 @@ _start:
                        ;   preserve for accessing instructions)
     xor rax, rax       ;  sys_read
     syscall            ; read(fd, addr, file_len)
-    cmp rax, -1
-    je .fail
+    test rax, rax
+    jl .fail
 
     ; prepare initial values for state variables
     pop rax            ; pointer to file in memory (from mmap; will be used as the
                        ;  instruction pointer)
     mov rcx, rax       ; pointer to start of file in memory
-    xor rbx, rbx       ; current instruction (in the lowest byte, bl)
+    xor bl, bl         ; current instruction (in the lowest byte, bl)
     mov rbp, rsp       ; pointer to the base of the data stack
     dec rsp            ; data[0] (rsp is always 1 byte lower than rbp)
     mov r9, rsp        ; keep track of stack size (stores the lowest address accessed)
@@ -93,7 +93,7 @@ _start:
     jmp .run.loop      ;    else: loop
 .r0:
     dec r9             ; reset bottom of the stack
-    xor rdx, rdx
+    xor dl, dl
     mov BYTE [rsp], dl ; intialize value at data ptr to zero
     jmp .run.loop
 .r1:
@@ -143,7 +143,7 @@ _start:
 .r5:
     cmp bl, ','        ; ',' - input value to cell at data ptr
     jne .r6
-    xor rdx, rdx
+    xor dl, dl
     mov dl, BYTE [rsp] ; make a copy of the current data cell value
     mov rsi, rsp       ;  *buf (data[i])
     mov rsp, r9        ;  (jump to bottom of stack to avoid overwriting

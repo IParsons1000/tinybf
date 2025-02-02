@@ -1,20 +1,21 @@
-; 
-; (c)2025 Ira Parsons
-; tinybf - a tiny brainf*ck interpreter for linux in x86_64 assembly
-;
-
+BITS 64 
 global _start
 _start:
-    mov rax, [rsp]     
-    cmp rax, 2
+    
+    
+    mov al, BYTE [rsp] 
+    cmp al, 2
     jl .fail           
-    mov rsi, rdx       
+    
+    
+    
     mov rdi, [rsp+16]  
-    mov rax, 2         
+    mov al, 2          
     syscall            
     test rax, rax
     jl .fail           
     push rax           
+    
     mov rdx, 2         
     xor rsi, rsi       
     mov rdi, rax       
@@ -23,11 +24,15 @@ _start:
     cmp rax, -1
     je .fail
     push rax           
+                       
+    
     xor rdx, rdx       
+                       
     mov rax, 8         
     syscall            
-    cmp rax, -1
-    je .fail
+    test rax, rax
+    jl .fail
+    
     xor r9, r9         
     mov r8, -1         
     mov r10, 34        
@@ -36,24 +41,29 @@ _start:
     mov rdi, r9        
     mov rax, 9         
     syscall            
-    cmp rax, -1
-    je .fail
+    test rax, rax
+    jl .fail
+    
     pop rdx            
     mov rsi, rax       
     pop rdi            
     push rsi           
+                       
     xor rax, rax       
     syscall            
-    cmp rax, -1
-    je .fail
+    test rax, rax
+    jl .fail
+    
     pop rax            
+                       
     mov rcx, rax       
-    xor rbx, rbx       
+    xor bl, bl         
     mov rbp, rsp       
     dec rsp            
     mov r9, rsp        
     mov BYTE [rsp], bl 
     mov bl, BYTE [rax] 
+    
 .run:
     cmp bl, '>'        
     jne .r1
@@ -63,7 +73,7 @@ _start:
     jmp .run.loop      
 .r0:
     dec r9             
-    xor rdx, rdx
+    xor dl, dl
     mov BYTE [rsp], dl 
     jmp .run.loop
 .r1:
@@ -113,7 +123,7 @@ _start:
 .r5:
     cmp bl, ','        
     jne .r6
-    xor rdx, rdx
+    xor dl, dl
     mov dl, BYTE [rsp] 
     mov rsi, rsp       
     mov rsp, r9        
@@ -143,11 +153,16 @@ _start:
     jmp .run.loop
 .r6:
     cmp bl, '['        
+                       
     jne .r7
     mov dl, BYTE [rsp]
     test dl, dl        
     jne .run.loop      
+                       
     mov r8, 1          
+                       
+                       
+                       
 .r61:
     inc rax            
     mov dl, BYTE [rax]
@@ -169,11 +184,17 @@ _start:
     jmp .run.loop
 .r7:
     cmp bl, ']'        
+                       
+                       
     jne .run.loop
     mov dl, BYTE [rsp]
     test dl, dl        
     je .run.loop       
+                       
     mov r8, 1          
+                       
+                       
+                       
 .r71:
     dec rax            
     cmp rax, rcx       
