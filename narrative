@@ -11,7 +11,7 @@ $ make test
 $ wc -c ./tinybf
 5920 tinybf
 
-Commit xxxx
+Commit 5d10
 ===========
 
 $ nasm -f elf64 tinybf.S
