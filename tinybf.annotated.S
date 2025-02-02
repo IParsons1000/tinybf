@@ -3,6 +3,43 @@
 ; tinybf - a tiny brainf*ck interpreter for linux in x86_64 assembly
 ;
 
+BITS 64
+
+	org 0x40000            ; default executable load address
+
+; ELF-64 Header
+Elf64_Ehdr:
+	db 0x7f, 'E', 'L', 'F' ; magic
+	db 2                   ; 64-bit
+	db 1                   ; little endian
+	db 1                   ; version
+	db 0                   ; SysV
+times 8 db 8                   ; padding
+	dw 2                   ; executable
+	dw 0x3e                ; x86_64
+	dd 1                   ; version
+	dq _start              ; entry
+	dq Elf64_Phdr - $$     ; program header offset
+	dq 0                   ; section header offset
+	dd 0                   ; flags
+	dw 64                  ; Elf64_Ehdr size
+	dw 56                  ; Elf64_Phdr size
+	dw 1                   ; program header num entries
+	dw 0                   ; section header entry size
+	dw 0                   ; section header num entries
+	dw 0                   ; section name string table index
+
+; Program Header
+Elf64_Phdr:
+	dd 1                   ; load
+	dd 1                   ; flags
+	dq 0                   ; offset
+	dq $$                  ; p_vaddr
+	dq $$                  ; p_paddr
+	dq filelen             ; p_filesz
+	dq filelen             ; p_memsz
+	dq 0x1000              ; alignment
+
 ; overall architecture:
 ;   - instructions <-- read in from file (rax is the instruction pointer)
 ;   - data array --> stack (rsp is the data pointer)
@@ -248,3 +285,5 @@ _start:
 .exit:                 ;  (fallthrough)
     mov rax, 60        ;  sys_exit
     syscall            ; exit(val);
+
+filelen equ $ - $$

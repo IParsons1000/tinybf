@@ -18,11 +18,8 @@ RM ?= rm
 
 all: tinybf
 
-tinybf: tinybf.o
-	$(LD) $(LDFLAGS) -o tinybf tinybf.o
-
-tinybf.o: tinybf.S
-	$(ASM) $(ASMFLAGS) tinybf.S
+tinybf: tinybf.S
+	nasm -f bin tinybf.S
 
 test: tinybf
 	sh test/test.sh . test

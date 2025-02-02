@@ -126,8 +126,17 @@ $ wc -c tinybf
 
 This means that the other 4.5K are coming from something else.  The ELF-64
 header and program header (note no optional section header) is only 64+56=120
-bytes long, meaning our program should be no more than 620 bytes at the most!
+bytes long, meaning our program should be no more than ~620 bytes at the most!
 
 Putting together a 64-bit ELF executable per the official specification yields:
 
 (commit xxx)
+$ nasm -f bin tinybf.S
+$ make test
+...
+[TEST] 4 of 4 tests completed succesfully
+
+$ wc -c tinybf
+622 tinybf
+
+That's looking more like it; but we can make it smaller still.
