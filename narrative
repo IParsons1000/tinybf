@@ -1,9 +1,24 @@
-Commit e399
-===========
+Are you fed up with modern software bloat?  Have you rewritten your distro in
+Brainf*ck to remove any unnecessary features, but don't have room for any exis-
+ting brainf*ck interpeter?
 
+Then, this is the project for you: a tiny brainf*ck interpreter.
+
+Note that this program is designed to work on an x86_64 Linux system, and the
+contents of this document not only will not work on any other platform, but
+also demand at least a basic knoweledge of assembly and the Unix(-like) exec-
+utable model.
+
+---
+
+Before we can start shrinking we need a program.  I wrote a simple brainf*ck
+interpeter in 204 lines of assembly to start, to avoid any unnecessary
+rewrite-our-c-in-asm steps.  To make the program small out of the gate,
+syscalls are used instead of calling stdlib functions.
+
+(commit e399)
 $ nasm -f elf64 tinybf.S
 $ ld -m elf_x86_64 -o tinybf tinybf.o
-
 $ make test
 ...
 [TEST] 4 of 4 tests completed succesfully
@@ -11,15 +26,21 @@ $ make test
 $ wc -c ./tinybf
 5920 tinybf
 
-Commit 5d10
-===========
+At almost 6K, our program is still considerably smaller than most (the GNU true
+on my system is nearly 37K!), but still nowhere near "tiny".
 
+The most obvious first step to reduce size is linking it with -s (--strip),
+which strips symbol information from the executable.
+
+(commit 5d10)
 $ nasm -f elf64 tinybf.S
 $ ld -m elf_x86_64 -s -o tinybf tinybf.o
-
 $ make test
 ...
 [TEST] 4 of 4 tests completed succesfully
 
 $ wc -c ./tinybf
 4824 ./tinybf
+
+This didn't remove much, as we don't have much symbol information in the first
+place (only syscalls are used, no stdlib functions).
