@@ -24,6 +24,9 @@ Optionally, you may test the build with:
 make test
 ```
 
+N.B.: The repo containing the test suite is not currently public, so the test
+feature will not work.  Bear with me.
+
 tinybf is a standalone binary.  You can copy it where you want it by hand, or
 install it in /bin with:
 
