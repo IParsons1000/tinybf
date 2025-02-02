@@ -10,6 +10,7 @@ ASMFLAGS += -f elf64
 LD ?= ld
 LDFLAGS ?=
 LDFLAGS += -m elf_x86_64
+LDFLAGS += -s
 CP ?= cp
 RM ?= rm
 

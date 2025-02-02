@@ -1,5 +1,25 @@
 Commit e399
 ===========
 
+$ nasm -f elf64 tinybf.S
+$ ld -m elf_x86_64 -o tinybf tinybf.o
+
+$ make test
+...
+[TEST] 4 of 4 tests completed succesfully
+
 $ wc -c ./tinybf
 5920 tinybf
+
+Commit xxxx
+===========
+
+$ nasm -f elf64 tinybf.S
+$ ld -m elf_x86_64 -s -o tinybf tinybf.o
+
+$ make test
+...
+[TEST] 4 of 4 tests completed succesfully
+
+$ wc -c ./tinybf
+4824 ./tinybf
