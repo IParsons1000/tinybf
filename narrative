@@ -121,22 +121,37 @@ executable.
 Assembling the program raw shows only 502 bytes of actual instructions:
 
 $ nasm -f bin tinybf.S
-$ wc -c tinybf
+$ wc -c ./tinybf
 502 tinybf
 
 This means that the other 4.5K are coming from something else.  The ELF-64
 header and program header (note no optional section header) is only 64+56=120
 bytes long, meaning our program should be no more than ~620 bytes at the most!
 
-Putting together a 64-bit ELF executable per the official specification yields:
+Putting together a 64-bit ELF executable per the official specification by hand
+yields:
 
-(commit xxx)
+(commit 700a)
 $ nasm -f bin tinybf.S
 $ make test
 ...
 [TEST] 4 of 4 tests completed succesfully
 
-$ wc -c tinybf
+$ wc -c ./tinybf
 622 tinybf
 
-That's looking more like it; but we can make it smaller still.
+That's looking more like it; but we can make it smaller still: a hunch and some
+experimentation reveals that Linux is happy to accept nonsense values for the
+entries after the program header size (program header num entries and section
+header info), so we can start our program header there.
+
+(commit xxxx)
+$ nasm -f bin tinybf.S
+$ make test
+...
+[TEST] 4 of 4 tests completed succesfully
+
+$ wc -c ./tinybf
+614 tinybf
+
+We shaved off a measly 8 bytes, bringing the total size to 614 bytes.

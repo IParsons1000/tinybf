@@ -3,42 +3,35 @@
 ; tinybf - a tiny brainf*ck interpreter for linux in x86_64 assembly
 ;
 
-BITS 64
+	BITS 64
 
 	org 0x40000             
 
 Elf64_Ehdr:
-	db 0x7f, 'E', 'L', 'F'  
-	db 2                    
-	db 1                    
-	db 1                    
-	db 0                    
-times 8 db 8                    
-	dw 2                    
-	dw 0x3e                 
-	dd 1                    
-	dq _start               
-	dq Elf64_Phdr - $$      
-	dq 0                    
-	dd 0                    
-	dw 64                   
-	dw 56                   
-	dw 1                    
-	dw 0                    
-	dw 0                    
-	dw 0                    
+            db 0x7f, 'E', 'L', 'F'  
+            db 2                    
+            db 1                    
+            db 1                    
+            db 0                    
+    times 8 db 0                    
+            dw 2                    
+            dw 0x3e                 
+            dd 1                    
+            dq _start               
+            dq Elf64_Phdr - $$      
+            dq 0                    
+            dd 0                    
+            dw 64                   
+            dw 56                   
+Elf64_Phdr: dd 1                    
+            dd 1                    
+            dq 0                                                                                   
+            dq $$                                                                                  
+            dq $$                                                                                  
+            dq filelen                                                                             
+            dq filelen                                                                             
+            dq 0x1000                                                                              
 
-Elf64_Phdr:
-	dd 1                    
-	dd 1                    
-	dq 0                    
-	dq $$                   
-	dq $$                   
-	dq filelen              
-	dq filelen              
-	dq 0x1000               
-
-global _start
 _start:
 
     mov al, BYTE [rsp]  
