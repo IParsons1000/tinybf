@@ -22,7 +22,7 @@ tinybf: tinybf.S
 	nasm -f bin tinybf.S
 
 test: tinybf
-	sh test/test.sh . test
+	bash test/test.sh . test
 
 install: tinybf clean
 	$(CP) tinybf /bin
